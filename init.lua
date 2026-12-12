@@ -5,7 +5,7 @@ local S = core.get_translator(core.get_current_modname())
 local def = core.get_modpath("default")
 local mcl = core.get_modpath("mcl_core")
 local recipes = core.settings:get_bool("invisiblocks.hide_recipes") ~= true
-local radius = core.settings:get("invisiblocks.radius") or 8
+local radius = core.settings:get("invisiblocks.radius") or 6
 local delay = core.settings:get("invisiblocks.delay") or 0.5
 
 -- == Sounds
@@ -71,7 +71,9 @@ core.register_node("invisiblocks:mob_wall", {
 
 -- == Globalstep
 
+local find_nodes_in_area = core.find_nodes_in_area
 local get_players = core.get_connected_players
+local add_particle = core.add_particle
 local timer = 0
 local items = {
 	["invisiblocks:barrier"] = "invisiblocks_barrier.png",
@@ -90,22 +92,27 @@ core.register_globalstep(function(dtime)
 		if items[iname] then
 
 			local pos = player:get_pos()
-			local nodes = core.find_nodes_in_area(
+			local nodes = find_nodes_in_area(
 					{x = pos.x - radius, y = pos.y - radius, z = pos.z - radius},
 					{x = pos.x + radius, y = pos.y + radius, z = pos.z + radius}, iname)
 
-			for _, p in pairs(nodes) do
+			local count = #nodes
 
-				core.add_particle({
-					pos = p,
-					velocity = {x = 0, y = 0, z = 0},
-					acceleration = {x = 0, y = 0, z = 0},
-					expirationtime = delay,
-					size = 7,
-					playername = name,
-					texture = items[iname],
-					glow = 10
-				})
+			if count > 0 then
+
+				for i = 1, count do
+
+					add_particle({
+						pos = nodes[i],
+						velocity = {x = 0, y = 0, z = 0},
+						acceleration = {x = 0, y = 0, z = 0},
+						expirationtime = delay,
+						size = 7,
+						playername = name,
+						texture = items[iname],
+						glow = 10
+					})
+				end
 			end
 		end
 	end
