@@ -17,6 +17,7 @@ This mod exists to add invisible blocks into the world that can be used as a bar
 
  - Code is MIT
  - Textures are CC0
+ - screenshot.jpg created using https://www.textstudio.com/
 
 ## Changelog:
 
@@ -24,3 +25,4 @@ This mod exists to add invisible blocks into the world that can be used as a bar
  - 0.2 - Invisible blocks can only be removed by right-clicking with show stick
  - 0.3 - Add support for Mineclonia/Voxelibre
  - 0.4 - Holding an invisible node will show others in the area (thx SkyBuilder1717)
+ - 0.5 - Optimize particles and reduce table usage

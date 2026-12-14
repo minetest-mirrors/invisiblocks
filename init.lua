@@ -77,41 +77,55 @@ local add_particle = core.add_particle
 local timer = 0
 local items = {
 	["invisiblocks:barrier"] = "invisiblocks_barrier.png",
-	["invisiblocks:light"] =  "invisiblocks_light.png",
-	["invisiblocks:mob_wall"] = "invisiblocks_mob_wall.png"}
+	["invisiblocks:light"] = "invisiblocks_light.png",
+	["invisiblocks:mob_wall"] = "invisiblocks_mob_wall.png"
+}
+
+local area_min = {x = 0, y = 0, z = 0}
+local area_max = {x = 0, y = 0, z = 0}
+local particle = {
+	pos = nil,
+	velocity = {x = 0, y = 0, z = 0},
+	acceleration = {x = 0, y = 0, z = 0},
+	expirationtime = delay,
+	size = 7,
+	playername = nil,
+	texture = nil,
+	glow = 10,
+}
+local players = {} -- single player table
 
 core.register_globalstep(function(dtime)
 
 	timer = timer + dtime ; if timer < delay then return end ; timer = 0
 
-	for _, player in pairs(get_players()) do
+	players = get_players()
 
-		local name = player:get_player_name()
-		local iname = player:get_wielded_item():get_name()
+	for i = 1, #players do
 
-		if items[iname] then
+		local player = players[i]
+		local iname = player and player:get_wielded_item():get_name()
+		local texture = items[iname]
+
+		if texture then
 
 			local pos = player:get_pos()
-			local nodes = find_nodes_in_area(
-					{x = pos.x - radius, y = pos.y - radius, z = pos.z - radius},
-					{x = pos.x + radius, y = pos.y + radius, z = pos.z + radius}, iname)
+			local px, py, pz = pos.x, pos.y, pos.z
 
+			area_min.x, area_min.y, area_min.z = px - radius, py - radius, pz - radius
+			area_max.x, area_max.y, area_max.z = px + radius, py + radius, pz + radius
+
+			local nodes = find_nodes_in_area(area_min, area_max, iname)
 			local count = #nodes
 
 			if count > 0 then
 
-				for i = 1, count do
+				particle.playername = player:get_player_name()
+				particle.texture = texture
 
-					add_particle({
-						pos = nodes[i],
-						velocity = {x = 0, y = 0, z = 0},
-						acceleration = {x = 0, y = 0, z = 0},
-						expirationtime = delay,
-						size = 7,
-						playername = name,
-						texture = items[iname],
-						glow = 10
-					})
+				for j = 1, count do
+					particle.pos = nodes[j]
+					add_particle(particle)
 				end
 			end
 		end
